@@ -1,0 +1,30 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>새알 · 우리들의 목표 타임캡슐</title><meta name="application-name" content="새알"><meta property="og:site_name" content="새알">
+<meta property="og:title" content="새알 💊 우리들의 목표 타임캡슐"><meta property="og:description" content="친구들과 분기별 목표를 담고 원하는 날에 함께 열어봐요.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:image" content="https://saehae-capsule.saehae-capsule.workers.dev/saeal-share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:alt" content="새알 · 알록달록한 목표 쪽지를 품은 파란 스마일 캡슐">
+<meta name="twitter:card" content="summary_large_image">
+<script>
+try{if(localStorage.getItem('saeal.language')==='en')document.documentElement.lang='en'}catch{}
+let connectionCode=''
+if(/^#[a-f0-9]{36}~[a-f0-9]{32}$/.test(location.hash)){
+ connectionCode=location.hash.slice(38)
+ history.replaceState(null,'',location.pathname+location.hash.slice(0,37))
+}
+if(location.hash.length>1)document.documentElement.classList.add('room-loading')</script>
+<link rel="icon"  href="/capsule.svg"><link rel="stylesheet" href="style.css?v=lang1"><script src="i18n.js?v=lang1" defer></script><script src="opening.js?v=lang1" defer></script><script src="qr.js" defer></script><script src="app.js?v=lang1" defer></script></head>
+<body><header><a href="/" class="logo" aria-label="새알 홈"><i></i>새알</a><div id="languages" role="group" aria-label="언어 선택">
+<button type="button" lang="ko" aria-pressed="true">한국어</button>
+<button type="button" lang="en" aria-pressed="false">EN</button>
+</div><button id="help"><b>?</b> 이용 방법</button></header>
+<main><section id="hero"><div class="tag"><span></span><strong id="stamp">2026. 12. 31</strong> OPEN</div><h1>우리의 새해를<br><em>한 알에</em> 담아요</h1>
+<p>친구들과 분기별 목표를 담고<br>약속한 날에 다 같이 열어봐요.</p><img src="capsule.svg" alt="목표 쪽지가 담긴 파란 스마일 캡슐"></section>
+<section id="card"></section></main>
+<dialog><div id="dialogBody"></div><button class="primary" id="ok">알겠어요</button><footer id="credit" hidden>제작자 <a href="https://www.instagram.com/glitch.architect/" target="_blank" rel="noopener noreferrer" aria-label="@glitch.architect 인스타그램 새 탭에서 열기">@glitch.architect<svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+<div>GitHub <a href="https://github.com/Hoodess/saeal" target="_blank" rel="noopener noreferrer" aria-label="GitHub Hoodess/saeal 새 탭에서 열기">Hoodess/saeal<svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
+</footer></dialog><div role="status" id="toast"></div>
+</body></html>

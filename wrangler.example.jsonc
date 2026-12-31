@@ -1,0 +1,24 @@
+{
+  "name": "saehae-capsule",
+  "main": "cf/worker.js",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS"
+  },
+  "triggers": {
+    "crons": [
+      "*/15 * * * *"
+    ]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "saehae-goals",
+      "database_id": "YOUR_D1_DATABASE_ID"
+    }
+  ],
+  "vars": {
+    "SITE_KEY": "YOUR_TURNSTILE_SITE_KEY"
+  }
+}

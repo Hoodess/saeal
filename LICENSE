@@ -1,0 +1,98 @@
+새알 소스 공개 라이선스 1.0
+Saeal Source Available License 1.0
+
+Copyright (c) 2026 Hoodess
+https://github.com/Hoodess/saeal
+
+한국어
+
+1. 적용 범위
+이 라이선스는 이 문서와 함께 제공되는 새알의 소스 코드, 문서, 로고,
+일러스트, 애니메이션, 디자인 파일 중 Hoodess가 권리를 보유한 부분
+(이하 “저작물”)에 적용됩니다. 별도로 허용하지 않은 권리는 유보합니다.
+
+2. 허용 범위
+Hoodess는 아래 목적에 한해 전 세계에서 무상으로 저작물을 복사, 실행,
+수정할 수 있는 비독점적 권한을 부여합니다.
+
+- 개인의 비상업적 학습, 실험 및 테스트
+- 본인과 직접 초대한 친구들만 이용하는 비공개·비상업적 서비스 운영
+- 원본 저장소에 버그를 제보하거나 수정 및 개선을 제안하기 위한 작업.
+  이를 위해 필요한 변경 사항을 GitHub 포크와 풀 리퀘스트로 공유할 수 있습니다.
+
+위 목적에 필요한 범위에서 원본 또는 수정본에 포함된 디자인 자료를 해당
+서비스 안에서 표시할 수 있습니다. 복사본에는 이 라이선스와 기존 저작권
+및 제3자 고지를 유지하세요.
+
+3. 사전 서면 허락이 필요한 이용
+다른 권한이 적용되는 제4조의 경우를 제외하고, 다음 행위에는 Hoodess의
+사전 서면 허락이 필요합니다. 수정하거나 이름을 바꾼 경우에도 동일합니다.
+
+- 판매, 유료 제공, 광고 수익화, 고객 납품 등 상업적 이용
+- 무료 여부와 관계없이 저작물을 기반으로 한 서비스를 일반에 공개하는 행위
+- 제2조의 범위를 벗어난 원본 또는 수정본의 재배포나 재라이선스
+- 로고, 일러스트, 애니메이션 또는 디자인 파일을 다른 프로젝트에서 재사용하는 행위
+
+이 라이선스는 타인의 서비스를 새알 공식 서비스로 표시하거나 Hoodess의
+보증을 받았다고 주장할 권한을 부여하지 않습니다.
+
+4. 별도로 유지되는 권리
+이 문서는 법률상 허용된 이용이나 GitHub 서비스 약관에 따른 열람, 포크
+등의 권리를 제한하지 않습니다. 제3자 자료에는 각 자료의 라이선스가
+적용됩니다. public/qr.js의 고지는 public/qr-license.txt에 있습니다.
+이 문서는 이전 MIT 배포본에 대해 이미 부여된 권리를 변경하지 않습니다.
+
+5. 보증 및 책임
+법이 허용하는 범위에서 저작물은 명시적·묵시적 보증 없이 있는 그대로
+제공되며, 권리자는 이용 또는 이용 불능으로 인한 손해에 책임지지 않습니다.
+
+English
+
+1. Scope
+This license covers the portions of the Saeal code, documentation, logos,
+illustrations, animations and design files distributed with this license
+in which Hoodess holds rights (the "Work"). All other rights are reserved.
+
+2. Permissions
+Hoodess grants you a worldwide, royalty-free, non-exclusive license to
+copy, run and modify the Work solely for these purposes:
+
+- Personal, noncommercial study, experimentation and testing.
+- Running a private, noncommercial instance accessible only to you and
+  friends you personally invite.
+- Reporting bugs or proposing fixes and improvements to the original
+  repository. You may share the necessary changes through GitHub forks
+  and pull requests for that purpose.
+
+You may display the included design assets within the original or modified
+application as needed for these purposes. Keep this license and existing
+copyright and third-party notices with all copies.
+
+3. Uses requiring prior written permission
+Subject to section 4, the following require prior written permission from
+Hoodess, even if you modify or rename the Work:
+
+- Commercial use, including sales, paid access, advertising revenue and
+  delivery of the Work to a client.
+- Offering a service based on the Work to the public, even free of charge.
+- Redistributing or sublicensing the original or modified Work outside
+  the permissions in section 2.
+- Reusing logos, illustrations, animations or design files in another project.
+
+This license does not authorize anyone to present a third-party service as
+the official Saeal service or claim endorsement by Hoodess.
+
+4. Independent rights
+Nothing here limits rights under applicable law or the GitHub Terms of
+Service, including viewing and forking on GitHub. Third-party materials
+remain subject to their own licenses. See public/qr-license.txt for the
+notices for public/qr.js. This license does not alter rights already granted
+for earlier copies distributed under MIT.
+
+5. Disclaimer
+To the extent permitted by law, the Work is provided as is, without express
+or implied warranties. Rights holders are not liable for damages arising
+from use of, or inability to use, the Work.
+
+허락 문의 / Permission requests
+https://www.instagram.com/glitch.architect/
