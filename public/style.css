@@ -187,3 +187,6 @@ html:lang(en).room-loading::after{content:'Loading your capsule…'}
  #languages button{padding:0 6px}
  .logo i{width:25px;height:16px}
 }
+.sealing{position:fixed;inset:0;z-index:10;display:grid;place-items:center;background:#fffcf2f7}
+.sealing svg{width:min(96vw,115svh,540px);overflow:visible}
+body:has(.sealing) #toast{z-index:11}

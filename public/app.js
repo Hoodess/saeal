@@ -13,10 +13,20 @@ function modal(html,ok=t('gotIt'),done,credit=false){
 }
 $('#help').onclick=()=>modal(`<h2>${t('instructions')}</h2><p>${t('step1')}</p><p>${t('step2')}</p><p>${t('step3')}</p><small>${t('helpNote')}</small>`,t('gotIt'),null,true)
 async function api(action,extra={}){
- const res=await fetch('/api/room',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,id,key,...extra})})
- const obj=await res.json()
- if(!res.ok)throw Error(obj.message)
- return obj
+ if((action==='seal'||action==='approve')&&localStorage.getItem(id)!==key){
+  throw Error('다른 탭에서 참여 정보가 변경됐어요. 새로고침해 주세요.')
+ }
+ const controller=new AbortController()
+ const timeout=setTimeout(()=>controller.abort(),20000)
+ try{
+  const res=await fetch('/api/room',{signal:controller.signal,method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,id,key,...extra})})
+  const obj=await res.json()
+  if(!res.ok)throw Error(obj.message)
+  return obj
+ }catch(error){
+  if(controller.signal.aborted)throw Error(t('network'))
+  throw error
+ }finally{clearTimeout(timeout)}
 }
 async function run(fn){
  if(busy)return
@@ -178,6 +188,30 @@ function roomHero(waiting,open,late){
  img.alt=waiting?t('sleepAlt'):t('capsuleAlt')
 }
 let syncTimer,watchUntil=0
+// Timers only request a fresh server view. Never infer consent or unlock locally.
+let checkAt=Infinity,scheduledRoom
+function checkOpening(){
+ if(screen!=='room'||document.hidden||!Number.isFinite(checkAt))return
+ const delay=checkAt-Date.now()
+ if(delay>0||busy){
+  clearTimeout(syncTimer)
+  syncTimer=setTimeout(checkOpening,Math.min(20*86400000,Math.max(500,delay)))
+  return
+ }
+ checkAt=Infinity
+ refreshRoom()
+}
+document.addEventListener('visibilitychange',checkOpening)
+window.addEventListener('pageshow',checkOpening)
+function scheduleOpening(data){
+ if(data.dateReached||!Number.isFinite(data.opensInMs)){checkAt=Infinity;return}
+ // Cap long waits below the browser timer limit.
+ if(scheduledRoom!==data){
+  scheduledRoom=data
+  checkAt=Date.now()+Math.min(20*86400000,data.opensInMs+300)
+ }
+ if(Number.isFinite(checkAt))syncTimer=setTimeout(checkOpening,Math.max(0,checkAt-Date.now()))
+}
 function refreshRoom(){
  run(async()=>{
   const fresh=await api('read')
@@ -236,6 +270,7 @@ function show(data){
  clearTimeout(syncTimer)
  room=data;const date=room.openDate??(room.year+'-01-01');stamp(date);screen='room'
  const {title,members,count,open}=room,n=members.length,mine=members.some(m=>m.mine)
+ scheduleOpening(room)
  const waiting=!open&&n===count,late=!open&&room.dateReached
  roomHero(waiting,open,late)
  card.innerHTML=`<h2>${esc(title)}</h2><p>${dateLabel(date)}</p>
@@ -275,7 +310,13 @@ function write(){
  if(!name||goals.includes(''))return toast(t('required'))
  modal(`<h2>${t('confirmSeal')}</h2><p>${t('final')}</p><p>${t('backupHint')}</p><p> ${t('access')}</p><button class="secondary" id="cancel">${t('review')}</button>`,t('yesSeal'),()=>run(async()=>{
  $('#back').disabled=true
- try{show(await api('seal',{name,goals}));scrollTo(0,0);toast(t('sealedToast'))}finally{if($('#back'))$('#back').disabled=false}
+ try{
+  const saved=await api('seal',{name,goals})
+  show(saved)
+  scrollTo(0,0)
+  if(typeof playSeal==='function')playSeal()
+  toast(t('sealedToast'))
+ }finally{if($('#back'))$('#back').disabled=false}
  }))
  $('#cancel').onclick=()=>dialog.close()
  }

@@ -1,5 +1,4 @@
-// The server has already released the goals before this illustration is mounted.
-function celebrate(hero){
+function capsuleArt(){
  const stage=document.createElement('div')
  stage.className='party'
  const colors=['#ff977e','#ffdb48','#8ce6ba','#a2c8ff']
@@ -18,7 +17,7 @@ function celebrate(hero){
  <g stroke="#17192a" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">
  <g class="twinkle"><g transform="translate(49 117)">${sparkle}</g><g transform="translate(448 126)">${sparkle}</g><g transform="translate(246 221) scale(1.3)">${sparkle}</g>
  <path d="M35 179l-16-7m16 26-11 2M462 176l17-9m-14 28 11 2" fill="none"/></g>
- <g stroke="none" color="#ff795b">${pieces}</g>
+ <g class="confetti" stroke="none" color="#ff795b">${pieces}</g>
  <g class="shell">
  <path fill="url(#clearHalf)" d="M0-62H-67a62 62 0 0 0 0 124H0Z"/>
  <g stroke-width="3"><path fill="#8be1bd" d="M-112-5l64-23 20 60-63 17Z"/><path fill="#ff987b" d="M-85-41l59 10-11 60-59-10Z"/><path d="M-73-26l31 5m-33 6 22 4" fill="none"/>
@@ -36,6 +35,12 @@ function celebrate(hero){
  </g>
  <g stroke-width="3">${notes}</g>
  </g></svg><button type="button" class="again">${t('replay')}</button>`
+ return stage
+}
+
+// Mounted only after the explicit open request returns the goals.
+function celebrate(hero){
+ const stage=capsuleArt()
  hero.append(stage)
  const shells=stage.querySelectorAll('.shell'),rims=stage.querySelectorAll('.rim')
  const papers=stage.querySelectorAll('.paper'),bits=stage.querySelectorAll('.bit'),stars=stage.querySelector('.twinkle')
@@ -127,4 +132,50 @@ function celebrate(hero){
  }
  stage.querySelector('button').onclick=play
  play()
+}
+
+// Decorative only. The confirmed room is already rendered underneath.
+function playSeal(){
+ if(document.hidden||matchMedia('(prefers-reduced-motion: reduce)').matches)return
+ const stage=capsuleArt()
+ stage.className='sealing'
+ stage.setAttribute('aria-hidden','true')
+ stage.querySelector('button').remove()
+ stage.querySelector('.confetti').remove()
+ const [cup,lid]=stage.querySelectorAll('.shell')
+ const notes=stage.querySelectorAll('.paper')
+ const stars=stage.querySelector('.twinkle')
+ stars.children[2].remove()
+ const inside=cup.querySelector('g')
+ const rims=stage.querySelectorAll('.rim')
+ const clamp=x=>Math.max(0,Math.min(1,x))
+ const ease=x=>x*x*(3-2*x)
+ const pose=(part,x,y,angle,scale=1)=>part.setAttribute('transform',`translate(${x} ${y}) rotate(${angle}) scale(${scale})`)
+ const start=performance.now()
+ function frame(now){
+  const ms=now-start
+  if(ms>=1650||document.hidden){stage.remove();return}
+  const close=ease(clamp((ms-655)/360))
+  const pop=clamp((ms-1015)/405)
+  const bounce=Math.sin(pop*Math.PI)*(1-pop)
+  const y=172-11*close-46*bounce
+  const tilt=-90+63*ease(pop)
+  pose(cup,250,y,tilt)
+  pose(lid,250+116*(1-close),y-41*(1-close),tilt+36*(1-close))
+  rims.forEach(el=>el.setAttribute('rx',el.getAttribute('ry')==='62'?17-11*close:11*(1-close)))
+  inside.style.opacity=clamp((ms-275)/360)
+  notes.forEach((note,i)=>{
+   const u=clamp((ms-i*105)/440)
+   const dx=[-150,-68,14,74][i]
+   pose(note,250+dx*(1-ease(u)),53-18*Math.sin(Math.PI*u)+125*u*u,dx*.18*(1-u),.86*(1-ease(clamp((u-.72)/.28))))
+   note.style.opacity=clamp(6*u)
+  })
+  stars.style.opacity=clamp(pop*6)
+  stars.setAttribute('transform',`translate(250 165) scale(${.6+.3*ease(pop)+.42*bounce}) translate(-250 -165)`)
+  stage.style.opacity=Math.min(clamp(ms/95),clamp((1650-ms)/220))
+  requestAnimationFrame(frame)
+ }
+ frame(start)
+ document.body.append(stage)
+ setTimeout(()=>stage.remove(),1800)
 }

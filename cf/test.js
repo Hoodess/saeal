@@ -94,3 +94,58 @@ for(const complete of [false,true]){
  }
 }
 console.log('OK')
+
+// Exercise the real worker and SQL adapter at KST midnight under contention.
+const midnight=Date.parse('2032-02-29T00:00:00+09:00')
+try{
+ Date.now=()=>midnight-1
+ db.exec('UPDATE totals SET active=(SELECT COUNT(*) FROM rooms)')
+ for(const count of [2,15]){
+  const {id}=await (await send({...create,count,openDate:'2032-02-29'},'group-'+count)).json()
+  assert.ok(id)
+  const keys=Array.from({length:count},(_,i)=>i.toString(16).padStart(32,'0'))
+  const request=(action,key,name=key.slice(-2))=>send({id,action,key,name,goals:Array(4).fill('private goal')})
+  const closed=async response=>{
+   const state=await response.json()
+   assert(!state.open)
+   assert(!JSON.stringify(state).includes('private goal'))
+   assert(!state.members?.some(m=>'key' in m||'goals' in m))
+   return state
+  }
+  const blocked=async promise=>{
+   const r=await promise
+   assert.equal(r.status,409)
+   await closed(r)
+  }
+  const sealed=await Promise.all(keys.map(k=>request('seal',k)))
+  for(const r of sealed){assert.equal(r.status,200);await closed(r)}
+  await blocked(request('seal',keys[0],'other name'))
+  await blocked(request('approve',keys[0]))
+  await blocked(request('open',keys[0]))
+  const before=await closed(await request('read',keys[0]))
+  assert.equal(before.opensInMs,1)
+  assert.equal(before.ready,false)
+  Date.now=()=>midnight
+  const votes=await Promise.all(keys.slice(1).map(k=>request('approve',k)))
+  for(const r of votes){assert.equal(r.status,200);assert(!(await closed(r)).canOpen)}
+  await blocked(request('open',keys[0]))
+  const last=await closed(await request('approve',keys[0]))
+  assert(last.canOpen)
+  assert.equal(last.opensInMs,0)
+  const opened=await Promise.all(keys.map(k=>request('open',k)))
+  for(const r of opened){
+   assert.equal(r.status,200)
+   const state=await r.json()
+   assert(state.open&&state.members.length===count&&state.members.every(m=>m.goals.length===4&&!('key' in m)))
+  }
+  await closed(await request('read',keys[0]))
+  const end=db.prepare('SELECT expires FROM rooms WHERE id=?').get(id).expires
+  assert.equal(end,Date.parse('2033-03-01T00:00:00+09:00'))
+  Date.now=()=>end-1
+  assert((await (await request('open',keys[0])).json()).open)
+  Date.now=()=>end
+  assert.equal((await request('open',keys[0])).status,404)
+  Date.now=()=>midnight-1
+ }
+}finally{Date.now=clock}
+console.log('KST boundary, concurrent groups, explicit reveal and expiry OK')

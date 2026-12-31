@@ -131,6 +131,8 @@ let language=document.documentElement.lang
 const english=()=>language==='en'
 const t=key=>messages[key][english()?1:0]
 const serverErrors={
+ '이 기기에서 이미 제출했어요. 이번 입력은 저장되지 않았어요. 방을 새로고침해 주세요.':'Already submitted on this device. These changes weren’t saved. Refresh the room.',
+ '다른 탭에서 참여 정보가 변경됐어요. 새로고침해 주세요.':'Your participation changed in another tab. Please reload.',
  '잘못된 요청이에요.':'Invalid request.',
  '자동 입력을 끄고 다시 시도해 주세요.':'Turn off autofill and try again.',
  '캡슐 이름과 인원을 확인해 주세요.':'Check your capsule name and group size.',
