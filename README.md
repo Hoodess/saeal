@@ -60,7 +60,7 @@ npx wrangler@4 deploy
 npx wrangler@4 secret put TURNSTILE_SECRET
 ```
 
-마지막 명령에서 비밀키를 입력해야 방 생성이 작동합니다. 운영 설정과 비밀키는 Git에 올리지 마세요. 기존 Vercel 초대 링크를 유지하는 경우에만 별도의 비공개 Blob 저장소와 `CRON_SECRET`이 필요합니다.
+마지막 명령에서 비밀키를 입력해야 방 생성이 작동합니다. 운영 설정과 비밀키는 Git에 올리지 마세요.
 
 Workers는 한국 시간 기준 IP당 하루 5개, 전체 하루 1,000개, 보관 중 최대 20,000개로 방 생성을 제한합니다. 비용 상한을 보장하지는 않습니다. 만료된 방은 15분마다 최대 200개씩 삭제합니다.
 
@@ -117,7 +117,7 @@ npx wrangler@4 deploy
 npx wrangler@4 secret put TURNSTILE_SECRET
 ```
 
-Enter your Turnstile secret at the final prompt to enable room creation. Keep production settings and secrets out of Git. Only legacy Vercel invitations require a separate private Blob store and `CRON_SECRET`.
+Enter your Turnstile secret at the final prompt to enable room creation. Keep production settings and secrets out of Git.
 
 The Worker limits creation to 5 rooms per IP per Korean calendar day, 1,000 per day overall, and 20,000 stored rooms. These limits do not cap spending. Scheduled cleanup removes up to 200 expired rooms every 15 minutes.
 
@@ -125,8 +125,8 @@ The Worker limits creation to 5 rooms per IP per Korean calendar day, 1,000 per 
 
 [새알 소스 공개 라이선스 1.0 · Saeal Source Available License 1.0](LICENSE) © 2026 [Hoodess](https://github.com/Hoodess)
 
-GitHub 약관에 따른 열람과 포크는 허용됩니다. 이전 MIT 배포본에 이미 부여된 권리는 그대로 유지됩니다. 제3자 자료는 각 라이선스를 따릅니다.
+GitHub 약관에 따른 열람과 포크는 허용됩니다. 제3자 자료는 각 라이선스를 따릅니다.
 
-Viewing and forking under GitHub’s terms remain allowed. Rights already granted for earlier MIT copies are unchanged. Third-party materials retain their own licenses.
+Viewing and forking under GitHub’s terms remain allowed. Third-party materials retain their own licenses.
 
 QR 코드 번들 · Bundled QR library — [qrcode 1.5.4 license](public/qr-license.txt)

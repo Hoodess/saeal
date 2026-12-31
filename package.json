@@ -2,9 +2,6 @@
   "name": "saehae-capsule",
   "private": true,
   "type": "module",
-  "dependencies": {
-    "@vercel/blob": "^3.0.1"
-  },
   "license": "SEE LICENSE IN LICENSE",
   "scripts": {
     "test": "node cf/test.js"

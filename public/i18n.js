@@ -150,12 +150,7 @@ const serverErrors={
  '모두 목표를 제출한 뒤에 OK를 누를 수 있어요.':'Everyone must submit before you can tap OK.',
  '닉네임과 네 분기 목표를 모두 적어 주세요.':messages.required[1],
  '이미 모두 제출했어요.':'Everyone has already submitted.',
- '이미 쓰고 있는 닉네임이에요.':'That nickname is taken.',
- '새 캡슐은 새 주소에서 만들 수 있어요. 홈을 다시 열어주세요.':'Visit the new home page to create a capsule.',
- '초대 링크를 확인해 주세요.':messages.badLink[1],
- '캡슐을 찾지 못했어요.':'Capsule not found.',
- '보관 기간이 끝났어요.':'This capsule has expired.',
- '저장소 연결이 어려워요. 잠시 후 다시 시도해 주세요.':'Couldn’t connect to storage. Please try again later.'
+ '이미 쓰고 있는 닉네임이에요.':'That nickname is taken.'
 }
 function errorText(error){
  if(error.name==='SecurityError'||error.name==='QuotaExceededError')return t('storage')

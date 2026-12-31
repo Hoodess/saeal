@@ -70,7 +70,7 @@ function home(today){
   const token=window.turnstile?.getResponse()
   if(config.sitekey&&!token)throw Error(t('verify'))
   try{
-  const data=await api('create',{ticket:config.ticket,token,website:$(".trap").value,title:$('#title').value,openDate:field.value,count})
+  const data=await api('create',{token,website:$(".trap").value,title:$('#title').value,openDate:field.value,count})
   location.hash=data.id
   }catch(e){window.turnstile?.reset();challenge=api('year').catch(()=>null);throw e}
   })}
@@ -325,10 +325,6 @@ function write(){
 async function init(){
  screen='loading'
  if(!id){
- if(location.hostname==='saehae-capsule.vercel.app'){
-  location.replace('https://saehae-capsule.saehae-capsule.workers.dev/')
-  return
- }
  home(new Date(Date.now()+32400000).toISOString().slice(0,10))
  return
  }

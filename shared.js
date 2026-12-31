@@ -16,7 +16,7 @@ export function view(room,key,now=Date.now(),action='read'){
  return {title,year,openDate:openingDate(room),opensInMs:Math.max(0,opensInMs),count,dateReached,ready,canOpen,open,members:members.map(m=>({name:m.name,mine:m.key===key,approved:m.approved===true,...(open?{goals:m.goals}:{})}))}
 }
 
-// Both storage adapters retry this transition against the latest room version.
+// The Worker retries this transition against the latest room version.
 export function change(room,{action,key,name,goals},now=Date.now()){
  const member=room.members.find(m=>m.key===key)
  if(action==='read')return false
