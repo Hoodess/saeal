@@ -66,6 +66,10 @@ npx wrangler@4 secret put TURNSTILE_SECRET
 
 Workers는 한국 시간 기준 IP당 하루 5개, 전체 하루 1,000개, 보관 중 최대 20,000개로 방 생성을 제한합니다. 비용 상한을 보장하지는 않습니다. 만료된 방은 15분마다 최대 200개씩 삭제합니다.
 
+#### GitHub 자동 배포
+
+Workers Builds에서 운영 브랜치를 `main`으로 정하고 빌드 변수에 `D1_DATABASE_ID`와 `SITE_KEY`를 등록하세요. 빌드 명령 `npm test && node cf/build-config.js`는 테스트 통과 후 배포 설정을 생성해요. 배포 명령은 `npx wrangler deploy`예요. `TURNSTILE_SECRET`은 Worker 런타임 비밀값으로만 관리하세요.
+
 ## English
 
 Send one link to your group chat and save everyone's answers to “What do we want to do this year?” for a future date. No account is required. Use **한국어 / EN** at the top to switch between Korean and English. Your browser remembers your choice.
@@ -124,6 +128,10 @@ npx wrangler@4 secret put TURNSTILE_SECRET
 Enter your Turnstile secret at the final prompt to enable room creation. Keep production settings and secrets out of Git.
 
 The Worker limits creation to 5 rooms per IP per Korean calendar day, 1,000 per day overall, and 20,000 stored rooms. These limits do not cap spending. Scheduled cleanup removes up to 200 expired rooms every 15 minutes.
+
+#### Automatic deployment from GitHub
+
+In Workers Builds, select `main` for production and set the build variables `D1_DATABASE_ID` and `SITE_KEY`. Use `npm test && node cf/build-config.js` to generate the deployment config after tests pass. Set the deploy command to `npx wrangler deploy`. Keep `TURNSTILE_SECRET` exclusively in the Worker’s runtime secrets.
 
 ## 라이선스 · License
 
