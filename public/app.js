@@ -3,7 +3,21 @@ const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&g
 const id=location.hash.slice(1),arrow='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>'
 let key='',room,timer,screen='',busy=false
 window.onhashchange=()=>location.reload()
-function toast(s){clearTimeout(timer);$('#toast').textContent=s;timer=setTimeout(()=>$('#toast').textContent='',3500)}
+function toast(message,detail){
+ clearTimeout(timer)
+ const box=$('#toast')
+ box.classList.remove('fading')
+ box.textContent=message
+ if(detail){
+  const note=document.createElement('span')
+  note.textContent=detail
+  box.append(note)
+ }
+ timer=setTimeout(()=>{
+  box.classList.add('fading')
+  timer=setTimeout(()=>box.replaceChildren(),350)
+ },detail?5000:3500)
+}
 function modal(html,ok=t('gotIt'),done,credit=false){
  $('#ok').disabled=false
  $('#credit').hidden=!credit
@@ -125,16 +139,37 @@ function deviceTools(data){
  const firstMember=card.querySelector('.member')
  if(!data.ready&&firstMember)firstMember.before(panel)
  else $('#refresh').before(panel)
- panel.querySelector('button').onclick=me?showBackup:()=>restore()
+ panel.querySelector('button').onclick=me?()=>showBackup():()=>restore()
 }
-function showBackup(){
+function phoneGuide(data){
+ clearTimeout(syncTimer)
+ room=data
+ screen='phone'
+ stamp(data.openDate??data.year+'-01-01')
+ roomHero(false,false,false)
+ $('#hero h1').innerHTML=t('phoneTitle')
+ $('#hero p').textContent=t('phoneReason')
+ card.innerHTML=`<div class="phone-guide">
+ <strong>${checkIcon}${t('submittedHere')}</strong>
+ <h2 tabindex="-1">${t('phonePrompt')}</h2>
+ <p>${t('phoneExplain')}</p>
+ <ol><li>${t('phoneScan')}</li><li>${t('phoneConfirm')}</li></ol>
+ <button class="primary" id="backup">${t('myCode')} ${arrow}</button>
+ <p class="note">${t('phonePrivate')}</p>
+ <button class="new" id="goRoom">${t('later')}</button></div>`
+ const goRoom=()=>{show(data);scrollTo(0,0)}
+ $('#backup').onclick=()=>showBackup(goRoom)
+ $('#goRoom').onclick=goRoom
+ $('.phone-guide h2').focus({preventScroll:true})
+}
+function showBackup(onContinue){
  const formatted=key.toUpperCase().match(/.{4}/g).join('-')
  modal(`<h2>${t('linkDevice')}</h2>
  <p>${t('scan')}</p>
  <canvas id="qr" hidden aria-label="${t('qrAlt')}"></canvas>
  <p class="private">${t('privacy')}</p>
  <div class="key-row"><label for="secret">${t('personal')}</label><button class="secondary" id="copySecret">${t('copyCode')}</button></div><textarea id="secret" readonly rows="2" spellcheck="false">${formatted}</textarea>
- <p class="hint">${t('pasteHint')}</p>`,t('close'))
+ <p class="hint">${t('pasteHint')}</p>`,onContinue?t('goRoom'):t('close'),onContinue)
  dialog.onclose=()=>{
   if(!dialog.open)$('#dialogBody').replaceChildren()
   dialog.onclose=null
@@ -189,8 +224,11 @@ function restore(candidate=''){
  if(candidate){input.value=candidate;check()}
 }
 
+function inviteButton(){
+ return `<button id="share" title="${t('copyLink')}"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.8 1.8M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.8-1.8"/></svg>${t('inviteCapsule')}</button>`
+}
 async function share(){
- try{await navigator.clipboard.writeText(roomLink());toast(t('linkCopied'))}
+ try{await navigator.clipboard.writeText(roomLink());toast(t('linkCopied'),t('linkPrivacy'))}
  catch{modal(`<h2>${t('inviteLink')}</h2><input readonly value="`+esc(roomLink())+'">');$('dialog input').select()}
 }
 const checkIcon='<svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="#191a28" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="16" r="14" fill="#84ebba" stroke-width="2.3"/><path d="m9 16 5 5 9-10" stroke-width="3.5"/></svg>'
@@ -249,7 +287,7 @@ function showConsent(data,date,footer){
   $('#hero img').src='/capsule.svg'
   $('#hero img').alt=t('readyAlt')
   card.innerHTML=`<h2>${esc(title)}</h2>
-   <div class="row label"><strong>${t('approved')} ${total}/${count}${t('unit')}</strong><button id="share">${t('copyLink')}</button></div>
+   <div class="row label"><strong>${t('approved')} ${total}/${count}${t('unit')}</strong>${inviteButton()}</div>
    <button class="primary" id="reveal">${t('open')} ${arrow}</button>
    <p class="note">${t('revealNote')}</p>
    ${members.map(m=>`<div class="member">${checkIcon}${esc(m.name)}${m.mine?' '+t('me'):''}<small>OK</small></div>`).join('')}${footer}`
@@ -261,7 +299,7 @@ function showConsent(data,date,footer){
  $('#hero h1').innerHTML=t('consentTitle')
  $('#hero p').textContent=t('consentText')
  card.innerHTML=`<h2>${esc(title)}</h2><p>${dateLabel(date)}</p>
- <div class="row label"><strong>${t('approvals')} ${total}/${count}${t('unit')}</strong><button id="share">${t('copyLink')}</button></div>
+ <div class="row label"><strong>${t('approvals')} ${total}/${count}${t('unit')}</strong>${inviteButton()}</div>
  ${members.map(m=>`<div class="member${m.approved?'':' undecided'}">${m.approved?checkIcon:'<span class="empty-check"></span>'}${esc(m.name)}${m.mine?' '+t('me'):''}<small>${m.approved?'OK':t('pending')}</small></div>`).join('')}
  ${!me?`<p class="pending">${t('linkFirst')}</p>`:me.approved?`<p class="pending">${t('saved')} ${remaining(count-total,true)}</p>`:`<button class="primary" id="approve">${t('agree')}</button><p class="note">${t('irreversible')}</p>`}
  <button class="new" id="refresh">${t('refreshVotes')}</button>${footer}`
@@ -292,7 +330,7 @@ function show(data){
  const waiting=!open&&n===count,late=!open&&room.dateReached
  roomHero(waiting,open,late)
  card.innerHTML=`<h2>${esc(title)}</h2><p>${dateLabel(date)}</p>
- <div class="row label"><strong>${open?t('ourGoals'):waiting?t('submitted'):t('progress')} · ${n}/${count}${t('unit')}</strong><button id="share">${t('copyLink')}</button></div>
+ <div class="row label"><strong>${open?t('ourGoals'):waiting?t('submitted'):t('progress')} · ${n}/${count}${t('unit')}</strong>${inviteButton()}</div>
  ${waiting?'':`<progress max="${count}" value="${n}"></progress>`}`
  $('#share').onclick=share
  const footer=`<p class="note">${t('expiry')}</p><a class="new" href="/">${t('another')}</a>`
@@ -309,7 +347,7 @@ function show(data){
  card.insertAdjacentHTML('beforeend',members.map(m=>`<div class="member">${checkIcon}${esc(m.name)}${m.mine?' '+t('me'):''}<small>${t('sealed')}</small></div>`).join('')+
  (late?`<p class="pending">${t('late')} ${english()?remaining(count-n):count-n+'명이 남았어요.'}<br>${t('submitFirst')}</p>`:n===0?`<p>${t('first')}</p>`:'')+
  (n===count?`<p class="note">${t('comeBack')}</p>`:mine?(late?'':`<p class="note">${t('myGoalsSaved')} ${remaining(count-n)}</p>`):`<button class="primary" id="write">${t('write')} ${arrow}</button>`)+
- (waiting?'':`<p class="note">${t('keepLink')}<br>${t('publicLink')}</p>`))
+ (waiting?'':`<p class="note">${t('keepLink')}</p>`))
  card.insertAdjacentHTML('beforeend','<button class="new" id="refresh">'+(waiting?t('checkOpen'):t('refresh'))+'</button>'+(mine||n===count?footer:''))
  $('#refresh').onclick=refreshRoom
  deviceTools(data)
@@ -365,10 +403,12 @@ function write(){
    try{localStorage.setItem(copyKey,JSON.stringify([name,...goals]))}
    catch{message=t('copyFailed')}
   }
-  show(saved)
+  const desktop=matchMedia('(hover: hover) and (pointer: fine)').matches
+  if(desktop)phoneGuide(saved)
+  else show(saved)
   scrollTo(0,0)
   if(typeof playSeal==='function')playSeal()
-  toast(message)
+  if(!desktop||message!==t('sealedToast'))toast(message)
  }finally{if($('#back'))$('#back').disabled=false}
  }))
  $('#cancel').onclick=()=>dialog.close()
@@ -427,6 +467,7 @@ function switchLanguage(next){
  renderHeader()
  const y=scrollY
  if(!id)renderHome()
+ else if(screen==='phone')phoneGuide(room)
  else if(screen==='write'){
   const keepCopy=$('#saveCopy').checked
   const draft=[...card.querySelectorAll('#name,textarea')].map(el=>[el.id,el.value])
