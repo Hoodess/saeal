@@ -45,9 +45,9 @@ label,.label{margin-top:19px}}
 /* Keep the field border independent of the native iOS date control's sizing. */
 .date-field{width:100%;min-width:0;background:white;border:1.6px solid #c8cad4;border-radius:12px;overflow:hidden}
 .date-field:focus-within{outline:2px solid var(--blue)}
-.date-field input[type=date]{display:block;box-sizing:border-box;width:100%;min-width:0;max-width:100%;height:50px;padding:0;margin:0;border:0;border-radius:0;outline:none;color-scheme:light;-webkit-appearance:none;appearance:none}
-.date-field input::-webkit-date-and-time-value{min-width:0;text-align:center}
-.date-field input::-webkit-datetime-edit{padding-inline:14px}
+.date-field input[type=date]{display:block;box-sizing:border-box;width:100%;min-width:0;max-width:100%;height:50px;line-height:20px;padding:15px 0;margin:0;border:0;border-radius:0;outline:none;color-scheme:light;-webkit-appearance:none;appearance:none}
+.date-field input::-webkit-date-and-time-value{min-width:0;text-align:center;line-height:20px;margin:0}
+.date-field input::-webkit-datetime-edit{padding:0 14px}
 .date-field input::-webkit-calendar-picker-indicator{margin-right:14px}
 input[type=date]::-webkit-calendar-picker-indicator{cursor:pointer}
 .member svg{width:27px;height:27px;flex:none}
@@ -190,3 +190,12 @@ html:lang(en).room-loading::after{content:'Loading your capsule…'}
 .sealing{position:fixed;inset:0;z-index:10;display:grid;place-items:center;background:#fffcf2f7}
 .sealing svg{width:min(96vw,115svh,540px);overflow:visible}
 body:has(.sealing) #toast{z-index:11}
+
+#reuse[hidden]{display:none}
+#reuse{background:#eff2ff;border-radius:12px;padding:12px}
+.copy-option{display:flex;align-items:flex-start;gap:10px;cursor:pointer;line-height:1.45}
+.copy-option input{width:19px;height:19px;margin:2px 0;flex:none;accent-color:var(--blue)}
+.copy-option .preview{display:block;margin-top:4px;font-weight:500;white-space:pre-wrap}
+.overwrite{display:block;color:#a04418}
+dialog .copy-option{padding:12px 0;margin:0;border-top:1px solid #ddd}
+dialog .copy-option:last-of-type{margin-bottom:12px}

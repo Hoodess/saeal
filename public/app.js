@@ -11,7 +11,25 @@ function modal(html,ok=t('gotIt'),done,credit=false){
  $('#ok').onclick=()=>{dialog.close();done?.()}
  dialog.showModal()
 }
-$('#help').onclick=()=>modal(`<h2>${t('instructions')}</h2><p>${t('step1')}</p><p>${t('step2')}</p><p>${t('step3')}</p><small>${t('helpNote')}</small>`,t('gotIt'),null,true)
+const copyKey='saeal.goalCopy'
+function readCopy(){
+ try{
+  const values=JSON.parse(localStorage.getItem(copyKey))
+  if(Array.isArray(values)&&values.length===5&&values.every((v,i)=>typeof v==='string'&&v.trim()&&v.length<=(i?200:12)))return values
+ }catch{}
+}
+$('#help').onclick=()=>{
+ modal(`<h2>${t('instructions')}</h2><p>${t('step1')}</p><p>${t('step2')}</p><p>${t('step3')}</p><small>${t('helpNote')}</small>`,t('gotIt'),null,true)
+ if(readCopy()){
+  $('#dialogBody').insertAdjacentHTML('beforeend',`<button class="new" id="forget">${t('forgetCopy')}</button>`)
+  $('#forget').onclick=()=>{
+   if(!confirm(t('confirmForget')))return
+   try{localStorage.removeItem(copyKey)}catch{return alert(t('forgetFailed'))}
+   $('#forget').remove()
+   if(screen==='write')updateCopyTools()
+  }
+ }
+}
 async function api(action,extra={}){
  if((action==='seal'||action==='approve')&&localStorage.getItem(id)!==key){
   throw Error('다른 탭에서 참여 정보가 변경됐어요. 새로고침해 주세요.')
@@ -297,25 +315,60 @@ function show(data){
  deviceTools(data)
  if($('#write'))$('#write').onclick=write
 }
+function updateCopyTools(){
+ const saved=readCopy()
+ $('#reuse').hidden=!saved
+ $('#saveLabel').textContent=t(saved?'replaceCopy':'saveCopy')
+ if(!saved)$('#saveCopy').checked=false
+}
+function chooseCopy(){
+ const values=readCopy()
+ if(!values)return updateCopyTools()
+ const fields=[$('#name'),...card.querySelectorAll('textarea')]
+ modal(`<h2>${t('reuse')}</h2><p>${t('chooseCopy')}</p>
+ ${values.map((value,i)=>`<label class="copy-option"><input type="checkbox"><span>${i?quarter(i-1):t('nickname')}
+ ${fields[i].value?`<small class="overwrite">${t('overwrite')}</small>`:''}<span class="preview">${esc(value)}</span></span></label>`).join('')}
+ <button class="secondary" id="cancel">${t('cancel')}</button>`,t('applyCopy'),()=>{
+  choices.forEach((box,i)=>{if(box.checked)fields[i].value=values[i]})
+ })
+ const choices=dialog.querySelectorAll('.copy-option input')
+ $('#ok').disabled=true
+ for(const box of choices)box.onchange=()=>{$('#ok').disabled=![...choices].some(el=>el.checked)}
+ $('#cancel').onclick=()=>dialog.close()
+ dialog.onclose=()=>{
+  if(!dialog.open){$('#ok').onclick=null;$('#dialogBody').replaceChildren()}
+  dialog.onclose=null
+ }
+}
 function write(){
  screen='write'
  card.innerHTML=`<div class="row"><h2>${english()?'My goals for '+room.year:room.year+'년 내 목표'}</h2><button id="back">${t('back')}</button></div>
+ <button class="new" id="reuse" hidden>${t('reuse')}</button>
  <form><label for="name">${t('nickname')}</label><input id="name" required maxlength="12" placeholder="${t('nicknameHint')}">
  ${[t('example1'),t('example2'),t('example3'),t('example4')].map((s,i)=>`<label for="q${i}">${quarter(i)}</label><textarea rows="2" maxlength="200" required id="q${i}" placeholder="${t('eg')} ${s}"></textarea>`).join('')}
+ <label class="copy-option"><input type="checkbox" id="saveCopy" autocomplete="off"><span><span id="saveLabel"></span><small class="preview">${t('copyPrivacy')}</small></span></label>
  <button class="primary">${t('seal')} ${arrow}</button></form>`
+ updateCopyTools()
+ $('#reuse').onclick=chooseCopy
  $('#back').onclick=()=>show(room)
  $('form').onsubmit=e=>{
  e.preventDefault()
  const name=$('#name').value.trim(),goals=Array.from(document.querySelectorAll('textarea'),t=>t.value.trim())
  if(!name||goals.includes(''))return toast(t('required'))
- modal(`<h2>${t('confirmSeal')}</h2><p>${t('final')}</p><p>${t('backupHint')}</p><p> ${t('access')}</p><button class="secondary" id="cancel">${t('review')}</button>`,t('yesSeal'),()=>run(async()=>{
+ const saveCopy=$('#saveCopy').checked
+ modal(`<h2>${t('confirmSeal')}</h2><strong>${esc(room.title)}</strong><p>${t('final')}</p><p>${t('backupHint')}</p><p> ${t('access')}</p><button class="secondary" id="cancel">${t('review')}</button>`,t('yesSeal'),()=>run(async()=>{
  $('#back').disabled=true
  try{
   const saved=await api('seal',{name,goals})
+  let message=t('sealedToast')
+  if(saveCopy){
+   try{localStorage.setItem(copyKey,JSON.stringify([name,...goals]))}
+   catch{message=t('copyFailed')}
+  }
   show(saved)
   scrollTo(0,0)
   if(typeof playSeal==='function')playSeal()
-  toast(t('sealedToast'))
+  toast(message)
  }finally{if($('#back'))$('#back').disabled=false}
  }))
  $('#cancel').onclick=()=>dialog.close()
@@ -375,10 +428,12 @@ function switchLanguage(next){
  const y=scrollY
  if(!id)renderHome()
  else if(screen==='write'){
-  const draft=[...card.querySelectorAll('input,textarea')].map(el=>[el.id,el.value])
+  const keepCopy=$('#saveCopy').checked
+  const draft=[...card.querySelectorAll('#name,textarea')].map(el=>[el.id,el.value])
   stamp(room.openDate??room.year+'-01-01')
   roomHero(false,false,room.dateReached)
   write()
+  $('#saveCopy').checked=keepCopy
   for(const [field,value] of draft)document.getElementById(field).value=value
  }else if(screen==='room'){
   const expanded=[...card.querySelectorAll('details')].map(el=>el.open)

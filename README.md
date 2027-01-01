@@ -16,6 +16,8 @@ A time capsule for the goals you and your friends want to share later.
 3. **모두 OK 하기** — 한국 시간으로 개봉일 0시가 지나고 전원이 제출해야 OK를 누를 수 있어요. 한 명이라도 동의하지 않으면 캡슐은 계속 닫혀 있어요.
 4. **캡슐 열기** — 마지막 친구가 동의하면 열기 버튼이 나타나요. 각자 버튼을 눌러 캡슐이 터지는 순간과 친구들의 목표를 확인하세요.
 
+**다른 모임에서 목표 다시 쓰기** — 제출할 때 사본 저장을 선택하면 이 브라우저에 닉네임과 목표 한 세트가 남아요. 다른 캡슐에서 **저장한 목표 가져오기**를 눌러 필요한 항목만 고르고 수정하세요. 같은 브라우저를 쓰는 사람도 사본을 볼 수 있어요. **이용 방법**에서 사본을 삭제해도 제출한 캡슐은 그대로예요.
+
 ### 링크와 개인 코드
 
 초대 링크를 가진 사람은 빈자리가 있으면 참여할 수 있고, 개봉 조건이 충족되면 누구나 목표를 볼 수 있어요. 초대할 친구에게만 공유하세요.
@@ -72,6 +74,8 @@ Send one link to your group chat and save everyone's answers to “What do we wa
 2. **Seal your goals.** Add a nickname and one goal for each quarter. While you wait, you can see who has submitted.
 3. **Give the OK.** Approval starts once everyone has submitted and the clock reaches midnight in Korea (UTC+9) on the chosen date. The capsule stays closed until everyone agrees.
 4. **Open together.** The last approval unlocks the open button. Each friend taps it to watch the capsule pop and read the group's goals.
+
+**Reuse goals with another group** — When you submit, you can save one copy of your nickname and goals in this browser. In another capsule, choose **Use saved goals**, select individual items and edit them before submitting. Anyone using this browser can see the copy. Delete it under **How it works** without affecting submitted capsules.
 
 ### Links and personal codes
 
